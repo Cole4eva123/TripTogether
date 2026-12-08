@@ -1,6 +1,6 @@
 # TripTogether
 
-[![English](docs/img/readme-en.svg)](README.md)
+#### 🌐 Switch to | [🇺🇸 English](README.md) | [🇨🇳 简体中文](README.zh-CN.md)
 
 TripTogether 是一个面向小组出行的旅行规划 Web 应用：从建团、邀请成员、按天排行程，到路线规划（全程加油花费最低）、寻找同行小组、抽奖盒行程和旅途中的任务 Bingo，帮助一群人把旅行从计划到完成都一起搞定。
 

@@ -1,6 +1,6 @@
 # TripTogether
 
-[![简体中文](docs/img/readme-zh-cn.svg)](README.zh-CN.md)
+#### 🌐 Switch to | [🇺🇸 English](README.md) | [🇨🇳 简体中文](README.zh-CN.md)
 
 TripTogether is a web app for planning group trips. Create a trip, invite friends, and build a day-by-day itinerary together. Plan fuel stops for a road trip, find other groups with similar plans, draw a surprise itinerary, and play Travel Bingo along the way.
 

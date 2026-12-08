@@ -1,41 +1,96 @@
 # TripTogether
 
-TripTogether 是一个面向小组出行的旅行规划 Web 应用：从建团、邀请成员，到路线加油规划、寻找同行小组、盲盒行程和旅途中的任务 Bingo，帮助一群人把旅行从计划到完成都一起搞定。
+[![简体中文](docs/img/readme-zh-cn.svg)](README.zh-CN.md)
 
-## 基础模块
+TripTogether is a web app for planning group trips. Create a trip, invite friends, and build a day-by-day itinerary together. Plan fuel stops for a road trip, find other groups with similar plans, draw a surprise itinerary, and play Travel Bingo along the way.
 
-### 用户注册与登录
-- 注册、登录、退出
+## Tech stack
 
-### 旅行管理
-- 创建、查看、修改、删除旅行
-- 填写出发地、目的地和日期
+| Area | Technology | Status |
+|---|---|---|
+| Framework | Next.js 16 (App Router) and React 19 | In use |
+| Language | TypeScript | In use |
+| Styling | Tailwind CSS v4 | In use |
+| Backend | Next.js API routes in `app/api/`, with endpoint contracts in `docs/` | In use |
+| Database | PostgreSQL running locally in Apple's `container` or Docker. [Database setup](docs/database.md) | In use |
+| ORM | Drizzle ORM with drizzle-kit for migrations | In use |
+| Authentication | Better Auth with email and password, backed by Drizzle | In use |
+| Testing | Node.js built-in `node:test` runner | In use |
+| Linting | ESLint | In use |
+| Package manager | npm | In use |
 
-### 成员邀请
-- 通过邀请码加入旅行
-- 查看成员列表
-- 退出旅行
+- The current setup focuses on local development.
+- The route planner uses Google Routes, station-specific fuel prices from Places API (New), and Google Maps. Google Maps Platform charges by usage. DeepSeek handles vehicle lookup. Image storage and other services are still undecided.
+- City suggestions come from the bundled GeoNames gazetteer, which covers cities with populations of 15,000 or more.
 
-## 创新功能
+## Running locally
 
-### 1. 查油价与加油规划
-- **输入**：出发地、目的地、车辆油耗、油箱容量、当前油量、加油会员身份、停靠偏好
-- **数据**：查询沿途加油站与各地区油价，识别均价最低的区域，以及油价突然升高或降低的路段
-- **推荐**：综合续航、会员折扣和绕路成本，推荐一组经济、顺路、在路线上分布均匀的加油站，并尽量与餐厅、厕所等停靠需求合并
-- **展示**：结果在地图上呈现
-- **AI**：路线建议计划借助 AI 生成（暂定 DeepSeek），演示成本低
+1. Run `npm ci`.
+2. Copy `.env.example` to `.env.local` and fill in the settings. The guides cover database and sign-in configuration, the route planner's three API keys, and the `FUEL_*` settings. The rest of the app works without Google Maps API keys. [Database setup](docs/database.md) · [Route planner configuration](docs/route-planner.md) · [Google Maps API setup](docs/google-maps-setup.md)
+3. Run `npm run dev` and open [localhost:3000](http://localhost:3000).
+4. Optionally run `sh scripts/seed.sh http://localhost:3000` to create demo users and trips.
 
-### 2. 旅行小组匹配
-- 小组定好大致旅行计划后，可发布到「共享大厅」
-- 其他小组发现行程相近（目的地、日期等相似）时可发起匹配
-- 对方同意后双方开启聊天，商量是否结伴
+Run `npm test`, `npm run lint`, and `npm run typecheck` to check the project.
 
-### 3. 旅行盲盒
-- 用户设置目的地、预算、可用时间和活动偏好
-- 系统从符合条件的候选景点、餐厅或活动中随机抽取，生成「神秘行程」
-- 团队成员可各自提交隐藏选项，抽取后统一揭晓，给选择困难的小组增加惊喜和趣味
+## Core features
 
-### 4. 旅行任务 Bingo
-- 每个地区维护一个任务库，存放当地可以做的事（例如芝加哥：去海军码头看日出、晚上去某栋楼的楼顶看夜景、拍一张全组合照）
-- 小组出发前生成一张 Bingo 卡，旅行中完成任务即打卡，连成一线即完成 Bingo
-- 任务由用户上传，经 app 审核后加入任务库
+### Accounts
+
+- Register, sign in, and sign out.
+
+### Trip management
+
+- Create, view, edit, and delete trips.
+- Set the origin, destination, and travel dates. Choose cities from the suggestions. The app saves their full names, such as "Chicago, Illinois".
+
+### Invitations and members
+
+- Join a trip with an invite code.
+- View the member list.
+- Leave a trip.
+
+### Itinerary
+
+- View the full itinerary by day, with a mile marker for each day.
+- Any member can add, edit, or remove plans. A plan has a title and can include a time, place, and notes.
+- Each plan shows who added it. Plans without a set time appear first on each day, followed by timed plans in chronological order.
+- If a trip is shortened, plans outside the new dates are flagged so members can move or remove them.
+
+## Additional features
+
+### 1. Route planner
+
+- Open **Route planner** in the header, or select **Plan fuel stops** on a trip page to carry over its origin, destination, and departure date. The planner is at `/trips/route-planner`.
+- Select an origin and destination, then enter the vehicle's fuel economy, tank capacity, fuel grade, current fuel level, and reserve.
+- The planner looks up stations and their recent prices along a corridor around the fastest route and summarizes price samples by state.
+- It chooses where to stop and how much to buy to minimize fuel spending among the candidate stations, accounting for the extra fuel used on detours. It flags long stretches of driving so travelers can plan their own breaks.
+- The map shows the route, candidate stations, and recommended stops. The plan lists how much fuel to buy and what it will cost at each stop.
+- DeepSeek can suggest fuel economy and tank capacity from a short vehicle description. The server calculates the route and chooses the stops.
+
+See the design, settings, API, and vehicle lookup prompts. [Route planner](docs/route-planner.md) · [Vehicle lookup prompts](docs/deepseek-prompts.md)
+
+### 2. Shared lobby
+
+- Once a group has a trip in mind, its organizer can share it in the lobby.
+- Other travelers can compare destinations, dates, and other details and ask to join a matching trip.
+- When the organizer accepts a request, the new member can coordinate with the group in the trip chat.
+
+See the lobby and chat design and API. [Shared lobby](docs/lobby.md)
+
+### 3. Travel lottery box
+
+- Set a destination, a budget, the time available, and activity preferences.
+- Draw a mystery itinerary from attractions, restaurants, and activities that fit those limits.
+- Members contribute sealed ideas, and the organizer reveals the shared result when the group is ready.
+
+Select **Open travel lottery box** on a trip page. Any member can add the revealed stops to the itinerary in one action. Chicago, New York, and San Francisco come with demo suggestions. Members can supply their own ideas for other destinations. Activity costs are estimates in USD per person. Transportation costs are extra. The app stores rounds and ideas in PostgreSQL.
+
+See the design, API, and manual verification steps. [Travel lottery box](docs/lottery-box.md)
+
+### 4. Travel Bingo
+
+- Each city has a library of local tasks. A Chicago card might include watching the sunrise at Navy Pier, finding a rooftop view at night, or taking a group photo.
+- Pick a Bingo challenge before the trip and check off tasks together along the way. Complete a row, column, or diagonal to get a Bingo.
+- Users can suggest new tasks. An admin reviews them before they're added to the library.
+
+See the design, API, and permissions. [Travel Bingo](docs/bingo.md) · [Roles and permissions](docs/roles.md)
